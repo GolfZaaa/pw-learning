@@ -1,15 +1,18 @@
 import { Page } from "playwright/test";
+import { removeSlashUrl } from "../utils";
 
 export class LoginPage {
   locatorUserName = "#user-name";
   locatorPassword = "#password";
   locatorButtonLogin = "#login-button";
+  locatorErrorMessage = '[data-test="error"]';
+
 
   /**
    * @param {Page} page
    */
 
-  baseUrl = "https://www.saucedemo.com/";
+  baseUrl = "https://www.saucedemo.com";
   constructor(page) {
     this.page = page;
   }
@@ -33,5 +36,17 @@ export class LoginPage {
 
   async getPassword() {
     return await this.page.locator("#password").inputValue();
+  }
+
+  async getErrorMessage() {
+    try {
+      return this.page.locator(this.locatorErrorMessage).textContent();
+    } catch (error) {}
+    return "";
+  }
+
+  isValidUrl() {
+    const url = removeSlashUrl(this.page.url());
+    return url === this.baseUrl;
   }
 }
